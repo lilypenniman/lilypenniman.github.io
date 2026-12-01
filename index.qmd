@@ -5,7 +5,16 @@ toc: false
 about: 
   template: jolla
   image-shape: round
-  image-width: 17em
+  image-width: 20em
+  links:
+    - text: LinkedIn
+      href: https://www.linkedin.com/in/lily-penniman-29132735b/
+      target: _blank
+    - text: GitHub
+      href: https://github.com/lilypenniman
+      target: _blank 
+    - text: Email
+      href: mailto:pennim1@stolaf.edu
 ---
 
 Hi, my name is Lily Penniman! Thanks for visiting my website. I'm from St. Paul, MN and am currently a junior at St. Olaf College. I'm majoring in Statistics and Data Science with a concentration in Business and Management Studies. I'm currently preparing for a semester abroad at the University of Technology in Sydney, Australia where I hope to further advance my data science skills. In my free time I like to run, hike, thrift, listen to music, scrapbook, and hang out with my friends! 
