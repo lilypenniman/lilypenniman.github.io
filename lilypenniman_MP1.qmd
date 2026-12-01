@@ -1,0 +1,237 @@
+---
+title: "Mini Project 1: Text Analysis of The Office Series"
+author: "Lily Penniman"
+format: html
+editor: visual
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+See code here: 
+
+```{r}
+library(tidyverse)
+library(tidytext)
+library(wordcloud)
+library(wordcloud2)
+library(tidyr)
+
+the_office_og <- read_csv("the_office_series.csv")
+```
+
+# Introduction
+
+In this project, I explored the TV series "The Office". I used a dataset from Kaggle with 12 columns and 188 rows, with each observation being an individual episode. The author used information from imdb.com to compile the data. My main goals of the project were to use various text analysis methods to observe main themes, sentiments, and characters throughout the show.
+
+# Data wrangling
+
+After downloading this dataset to RStudio, I made a few simple changes. Originally the column name for episode number was "...1", so I changed this to "EpisodeNumber" for clarity. Next I made a new column called Month by using str_extract to extract the regular expression "\\b\[A-Z\]\[a-z\]+\\b" out of the Date column. I then proceeded with my analysis.
+
+```{r}
+the_office <- the_office_og |> # create new dataset the_office witht the following changes
+  rename(EpisodeNumber = X)|> # renames column ...1 to EpisodeNumber
+  mutate(
+    Month = str_extract(Date, "[A-Z][a-z]+") # creates month variable by extracting regular expression out of date column
+    ) 
+```
+
+# Titles
+
+The first thing I wanted to do was explore episode titles a little bit. I thought it would be interesting to see how many titles contained an illiteration, so I used str_subset with the regular expression "(\[A-Z\])\[a-z\]\*\\s\\1" to find all the titles that contained a word followed by another word starting with the same first letter. I found that 11 titles contained illiterations.
+
+```{r}
+str_subset(the_office$EpisodeTitle, "([A-Z])[a-z]*\\s\\1")|>
+  knitr::kable(
+    col.names = c("Episode Title"),
+    caption = "Episode Titles that Contain Illiteration"
+  ) # prints subset of titles that contain an illiteration
+```
+
+# Sentiment Analysis
+
+To proceed with various text analysis methods, I had to first use unnest_tokens to separate the column "About" into individual words. There were a few unknown characters like â and š scattered throughout this column with no obvious meaning which I can assume were errors, so I used str_detect with the regular expression "[^1]+\$" to keep only words that were made entirely of regular english letters.
+
+[^1]: a-z
+
+```{r}
+tidy_office <- the_office |> 
+  unnest_tokens(word, About) |> # separates About column into individual words
+  filter(str_detect(word, "^[a-z]+$")) # filters only words made entirely of regular English letters
+```
+
+First, I wanted to explore common themes/words used throughout the show. To do this, I had to create a more meaningful list of words. I used str_remove_all to remove the most common names used throughout the show, including character names and the name of the company and branch because I wanted to find actual meaning, not just produce a list of the main characters. Next, I removed all stop words as well. With this new list of words, I made the following plot showing the 20 most common words and the frequency of their use.
+
+```{r}
+#| output: false
+office_no_characters <- tidy_office |> 
+  mutate(
+    word = str_remove_all(word,  "jim|pam|michael|dwight|andy|angela|erin|darryl|jan|robert|holly|ryan|dunder|mifflin|scranton|nellie|oscar|kevin") # removes all words that match any of the listed strings (main characters, branch name)
+    )|>
+filter(str_trim(word) != "") # trims off any unneeded white space
+
+smart_stopwords <- get_stopwords(source = "smart") # loads stop words data
+
+office_no_stop_words <- office_no_characters |> 
+  anti_join(smart_stopwords) |> # keeps only words from the office dataset that aren't stop words
+  count(word, sort = TRUE) |> # sorts word by frequency
+  filter(word != "NA") # takes out any possible NA values
+```
+
+```{r}
+office_no_stop_words|>
+  slice_max(n, n = 20) |> # takes top 20 observations (most frequently used words)
+  ggplot(aes(fct_reorder(word, n), n)) + # creates ggplot and reorders words by frequency
+  geom_col() + # specifies a bar chart
+  coord_flip() + # swaps x and y axes
+  labs(title = "20 Most Common Words used in Episode Descriptions of The Office", x = "Word", y = "Frequency of Use") #adds labels to graph
+```
+
+Here, we can see that Office itself is the most common word, which is not surprising. However, the overall second most used word is "party" which is definitely very telling of the unserious theme of the show. Other most common words are work related terms like branch and staff.
+
+Next, I explored the sentiment of the show. First, I was interested to see if the sentiment of the show changed as the show went on. To do this, I joined the unnested dataset with afinn sentiments, found the average sentiment score for each episode and then created a line graph comparing average sentiment to Episode number.
+
+```{r}
+#| output: false
+get_sentiments("afinn") # loads afinn sentiments
+
+afinn_sentiments <- get_sentiments(lexicon = "afinn") 
+
+office_sentiments <- tidy_office |> 
+  inner_join(afinn_sentiments) # keeps any word from the office data that matches a word from afinn
+```
+
+
+```{r}
+office_sentiments |>
+  group_by(EpisodeNumber)|> # puts observations into groups depending on episode number
+    mutate(
+      avg_sentiment = mean(value) # makes new column that is the average sentiment of each episode
+      )|>
+  ggplot()+
+  geom_line(aes(x = EpisodeNumber, y = avg_sentiment)) + # makes a line graph of average sentiment on episode number
+  labs(title = "Average Sentiment throughout Episodes of the Office", x = "Episode", y = "Average Sentiment")
+```
+
+Here we see a line graph showing the relationship between Episode and Average Sentiment. Episode is on the x-axis and ranges from episode 1 to episode 188. Average sentiment is on the y-axis and ranges from around -3 to positive 3. The graph shows that sentiment fluctuates greatly and consistently throughout the whole series. This means there were no significantly long periods of strong sentiment in either direction, which is pretty typical for a sitcom. Some shows tell stories that go on for multiple episodes, and in that case I think there would be longer and more defined periods of specific sentiments, but The Office tells one story in each episode (along with a loose overarching story as well), making each one easy to watch on its own.
+
+Next, I wanted to find what words contribute the most to positive or negative sentiment in the show. For this, I used bing sentiments instead of afinn as I cared more about whether a word was positive or negative than exactly *how* positive or negative it was. After joining bing sentiments with my dataset, I created the following bar chart:
+
+```{r}
+#| output: false
+get_sentiments("bing") # loads bing sentiments
+
+bing_sentiments <- get_sentiments(lexicon = "bing")
+
+bing_office <- tidy_office |>
+  inner_join(bing_sentiments) |> # keeps any word from the office data that matches a word from bing sentiments
+  count(sentiment, word, sort = TRUE) |> # sorts sentiment and word by frequency
+  group_by(sentiment) |> # puts observations into groups based on sentiment
+  slice_max(n, n = 10) |> # keeps top 10 sentiments
+  ungroup() # takes observations out of sentiment groups
+```
+
+```{r}
+bing_office|>
+  ggplot(aes(x = fct_reorder(word, n), y = n, fill = sentiment)) + # creates graph based on bing data
+    geom_col() +  # specifies a bar chart
+    coord_flip() + # flips the x and y axes
+    facet_wrap(~ sentiment, scales = "free") + # divides into two graphs based on sentiment
+  labs(title = "Words that Contribute most to the Sentiment of the Office", x = "Word", y = "Contribution")
+```
+
+For someone that that is fairly familiar with the office, this graph confirms that the show creates humor through negativity. There aren't many words having to do with sadness, and instead we see words like revenge, trick, disastrous, and awkward, which can all be linked to the most humorous moments in the show.
+
+Next, I wanted to explore how sentiment changed based on the month an episode was released. First, I used nrc sentiments to categorize words into broader emotion categories. I then looked found the most common emotion for every month. The entire first season was released in just two months (March and April) of 2005 but every year after that (2006 to 2013) the show aired from September to May.
+
+```{r}
+#| output: false
+get_sentiments(lexicon = "nrc") # loads nrc sentiments
+
+nrc_office <- get_sentiments("nrc") |> 
+  inner_join(tidy_office, by = "word") # keeps only words from the office data that match words in nrc sentiments
+```
+
+```{r}
+nrc_office |>
+  group_by(Month, sentiment) |> # groups observations by month and sentiment
+  summarise(n = n(), .groups = "drop") |> # counts frequency of observations in each group then drops observations from groups
+  filter(sentiment != "positive", sentiment != "negative") |>  # removes sentiments named positive and negative (because I wanted to look at just specific categories)
+  group_by(Month)|> # groups observations by month
+  slice_max(n, n = 1) |> # takes the top observation for each month 
+  ungroup() |> # takes observations out of groups
+  mutate(Month = fct_relevel(Month, "September", "October", "November", "December", "January", "February", "March", "April", "May"))|> 
+  arrange(Month)|> # reorders months chronologically starting with beginning of season
+   select(Month, sentiment)|> # prints only Month and sentiment columns 
+  knitr::kable(
+    col.names = c("Month", "Most Common Sentiment"),
+    caption = "Most Common Sentiment by Month"
+  ) 
+```
+
+Trust is shown to be an overarching emotion of every release month except October, November, and December. This suggests that there is an overall positive feeling between main characters in the show that seems to waver at the beginning of each season. Anticipation is also a common theme, which is likely a way to keep the audience engaged. It's also interesting to learn that sadness is the most common opening emotion of each season.
+
+# Character Exploration
+
+The next topic I explored was characters in The Office. First I had to use str_replace_all to correct a few misspellings of Meredith's name. I then was able to create a word cloud showing characters sized by how frequently they showed up in the episode descriptions.
+
+```{r}
+tidy_character <- tidy_office |>
+  mutate(
+    word = str_replace_all(word, "meridith", "meredith") # corrects spelling
+    )|> 
+  filter(word %in% c(
+    "jim", "pam", "michael", "dwight", "andy", "angela",
+"erin", "darryl", "jan", "robert", "holly", "ryan",
+"nellie", "oscar", "kevin", "david", "phyllis", "stanley",
+"karen", "meredith", "toby", "creed", "kelly", "gabe",
+"roy", "jo" # includes only main characters
+  ))|>
+ count(word, sort = TRUE) |> # counts and sorts by frequency of each word
+  filter(word != "NA") # removes any NA values
+
+wordcloud( # creates word cloud
+  words = tidy_character$word, # specifies words will be taken from word column
+  freq = tidy_character$n, # defines sizing variable will be frequency
+  random.order = FALSE # puts words in randomized order on page
+)
+```
+
+There are many "main" characters in this series, but according to the word cloud, the real main character is Michael, followed by Dwight, Jim, Pam and Andy.
+
+Next, I wanted to explore character trajectory throughout the series. To do this I made a line graph with a line for each character showing their relevance throughout the seasons of the show. Here, I used only characters that either left the show early or entered the show late.
+
+```{r}
+pivoted_data <-the_office |>
+  group_by(Season)|> # groups observations based on season
+  summarise(
+    prop_jan = mean(str_detect(About, "Jan")),
+    prop_michael = mean(str_detect(About, "Michael")),
+    prop_ryan = mean(str_detect(About, "Ryan")),
+    prop_andy = mean(str_detect(About, "Andy")),
+    prop_erin = mean(str_detect(About, "Erin")))|> # finds proportion of time each character is mentioned per season
+  pivot_longer(
+    cols = matches("^prop_"), # takes rows that start with prop
+    names_to = "Person", # creates new column for character
+    values_to = "Proportion" # creates new column for proportion
+  )  
+```
+
+```{r}
+pivoted_data|> 
+  ggplot() + # creates graph using new columns
+  geom_line(aes(x = Season, y = Proportion, color = Person)) +
+  labs(
+    title = "Character Trajectory throughout Series",
+    color = "Character"
+  ) +  # makes it a line graph with lines colored based on person
+  scale_color_discrete(
+    labels = c("Andy", "Erin", "Jan", "Michael", "Ryan") # renames lines to show names
+  )
+```
+
+One of the most noticeable trends here is Michael's relevance, as it starts out being extremely high and then sharply falls around season 7. This can be explained by the fact that his character actually does leave the show at that point and only returns for one episode at the end which we can see from the slight upwards line at the end of the graph. Jan is another character whose line drops suddenly near season 5 which correlates with her being fired. We can also see that Andy and Erin both enter the show slightly late and then quickly rise in relevance. Lastly Ryan's line depicts his storyline of leaving the office and then returning later on.
+
+# Conclusion
+
+I gained many meaningful insights from various text analyses of this dataset. I identified the most common words and sentiments throughout the The Office and also explored main characters of the show. It is notable to add that the series has 201 episodes in total but the dataset only has 188 observations. It is unclear why 13 of these episodes are not included in this dataset. I acknowledge that having missing data may take away some of the applicability of my project, and I would have preferred to use a dataset that included all the episodes. Overall, I was able to successfully apply class topics of text analysis onto a dataset I found personally interesting, which helped me grasp these topics much more closely.

@@ -1,9 +1,30 @@
 [
   {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Lily Penniman",
+    "section": "",
+    "text": "Hi, my name is Lily Penniman! Thanks for visiting my website. I’m from St. Paul, MN and am currently a junior at St. Olaf College. I’m majoring in Statistics and Data Science with a concentration in Business and Management Studies. I’m currently preparing for a semester abroad at the University of Technology in Sydney, Australia where I hope to further advance my data science skills. In my free time I like to run, hike, thrift, listen to music, scrapbook, and hang out with my friends!"
+  },
+  {
     "objectID": "about.html",
     "href": "about.html",
     "title": "About",
     "section": "",
     "text": "Hi, my name is Lily Penniman! Thanks for visiting my website. I’m from St. Paul, MN and am currently a junior at St. Olaf College. I’m majoring in Statistics and Data Science with a concentration in Business and Management Studies. I’m currently preparing for a semester abroad at the University of Technology in Sydney, Australia where I hope to further advance my data science skills. In my free time I like to run, hike, thrift, listen to music, scrapbook, and hang out with my friends!"
+  },
+  {
+    "objectID": "lilypenniman_MP1.html",
+    "href": "lilypenniman_MP1.html",
+    "title": "Mini Project 1: Text Analysis of The Office Series",
+    "section": "",
+    "text": "See code here:"
+  },
+  {
+    "objectID": "lilypenniman_MP1.html#footnotes",
+    "href": "lilypenniman_MP1.html#footnotes",
+    "title": "Mini Project 1: Text Analysis of The Office Series",
+    "section": "Footnotes",
+    "text": "Footnotes\n\n\na-z↩︎"
   }
 ]
