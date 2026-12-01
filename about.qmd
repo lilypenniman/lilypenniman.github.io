@@ -2,8 +2,4 @@
 title: "About"
 ---
 
-About this site
-
-```{r}
-1 + 1
-```
+Hi, my name is Lily Penniman! Thanks for visiting my website. I'm from St. Paul, MN and am currently a junior at St. Olaf College. I'm majoring in Statistics and Data Science with a concentration in Business and Management Studies. I'm currently preparing for a semester abroad at the University of Technology in Sydney, Australia where I hope to further advance my data science skills. In my free time I like to run, hike, thrift, listen to music, scrapbook, and hang out with my friends! 
