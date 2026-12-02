@@ -1,0 +1,208 @@
+---
+title: "Maps"
+author: "Lily Penniman"
+format: html
+editor: visual
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+library(sf)
+library(tidyverse)
+library(leaflet)
+library(viridis)
+library(maps)
+library(lubridate)
+library(polite)
+library(rvest)
+library(htmltools)
+library(glue)
+```
+
+web scraping
+```{r}
+#| output: false
+session1 <- bow("https://comparethedata.com/weather/natural-disaster-risk-by-state/", force = TRUE)
+
+result <- scrape(session1) |>
+  html_nodes(css = "table") |> 
+  html_table(header = TRUE, fill = TRUE)
+natural_disasters <- result[[1]]
+natural_disasters
+```
+
+joining with map data...
+```{r}
+states_sf <- 
+  read_sf("https://rstudio.github.io/leaflet/json/us-states.geojson") |>
+  select(name, geometry)
+
+states_sf_new <- states_sf |>
+  mutate(name = str_to_lower(name)) |>
+  mutate(name = str_replace_all(name, " ", ""))
+
+natural_disasters <- natural_disasters|>
+  mutate(State = str_to_lower(State))
+
+natural_disasters1 <- natural_disasters|>
+  mutate(State = str_remove_all(State, " "))
+
+natural_disasters_joined2 <- natural_disasters1 |>
+  right_join(states_sf_new, by = c("State" = "name")) |>
+  rename(name = State)|>
+ filter(!name %in% c(
+    "puertorico",
+    "alaska",
+    "hawaii",
+    "districtofcolumbia"
+  ))
+```
+
+
+```{r}
+nd_plotting_sf <- natural_disasters_joined2 |>
+  st_as_sf() |>
+  mutate(eal_intervals = cut(
+    `EAL per $100k buildings`,
+    breaks = c(50, 100, 150, 200, 250, 300, 350, 400)
+  ))
+
+ggplot(data = nd_plotting_sf) + 
+  geom_sf(
+    aes(fill = eal_intervals), 
+    colour = "white", 
+    linetype = 2
+  ) + 
+  theme_void() +  
+  scale_fill_brewer(palette = "YlOrRd") +
+  labs(fill = "EAL per $100k buildings")
+```
+
+Now let's use `leaflet` to create an interactive plot!
+
+```{r}
+#| warning: false
+
+# Create categories and color palette
+bins <- c(50, 100, 150, 200, 250, 300, 350, 400)
+
+pal <- colorBin(
+  "YlOrRd",
+  domain = natural_disasters_joined2$`EAL per $100k buildings`,
+  bins = bins
+)
+
+# Create hover labels
+natural_disasters_joined2 <- natural_disasters_joined2 |>
+  mutate(labels = str_c(
+    name, ": $", `EAL per $100k buildings`,
+    " per 100,000 buildings"
+  )) |>
+  st_as_sf()
+
+labels <- lapply(natural_disasters_joined2$labels, HTML)
+
+# Create interactive map
+leaflet(natural_disasters_joined2) |>
+  setView(-96, 37.8, 4) |>
+  addTiles() |>
+  addPolygons(
+    fillColor = ~pal(`EAL per $100k buildings`),
+    weight = 2,
+    opacity = 1,
+    color = "white",
+    dashArray = "3",
+    fillOpacity = 0.7,
+    highlightOptions = highlightOptions(
+      weight = 5,
+      color = "#666",
+      dashArray = "",
+      fillOpacity = 0.7,
+      bringToFront = TRUE
+    ),
+    label = labels,
+    labelOptions = labelOptions(
+      style = list("font-weight" = "normal", padding = "3px 8px"),
+      textsize = "15px",
+      direction = "auto"
+    )
+  ) |>
+  addLegend(
+    pal = pal,
+    values = ~`EAL per $100k buildings`,
+    opacity = 0.7,
+    title = "EAL per 100k buildings",
+    position = "bottomright"
+  )
+```
+
+> categorical
+
+```{r}
+ggplot(data = nd_plotting_sf) + 
+  geom_sf(
+    aes(fill = `Top hazard`), 
+    colour = "white", 
+    linetype = 2
+  ) + 
+  theme_void() +  
+  scale_fill_brewer(palette = "YlOrRd") +
+  labs(fill = "Top Hazard")
+```
+
+Now let's use `leaflet` to create an interactive plot!
+
+```{r}
+#| warning: false
+
+# Create categorical color palette
+pal <- colorFactor(
+  palette = "YlOrRd",
+  domain = natural_disasters_joined2$`Top hazard`
+)
+
+# Create hover labels
+natural_disasters_joined2 <- natural_disasters_joined2 |>
+  mutate(labels2 = str_c(
+    name, ": ", `Top hazard`
+  )) |>
+  st_as_sf()
+
+labels <- lapply(natural_disasters_joined2$labels2, HTML)
+
+# Create interactive map
+leaflet(natural_disasters_joined2) |>
+  setView(-96, 37.8, 4) |>
+  addTiles() |>
+  addPolygons(
+    fillColor = ~pal(`Top hazard`),
+    weight = 2,
+    opacity = 1,
+    color = "white",
+    dashArray = "3",
+    fillOpacity = 0.7,
+    highlightOptions = highlightOptions(
+      weight = 5,
+      color = "#666",
+      dashArray = "",
+      fillOpacity = 0.7,
+      bringToFront = TRUE
+    ),
+    label = labels,
+    labelOptions = labelOptions(
+      style = list("font-weight" = "normal", padding = "3px 8px"),
+      textsize = "15px",
+      direction = "auto"
+    )
+  ) |>
+  addLegend(
+    pal = pal,
+    values = ~`Top hazard`,
+    opacity = 0.7,
+    title = "Top Hazard",
+    position = "bottomright"
+  )
+```

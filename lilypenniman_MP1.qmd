@@ -52,8 +52,6 @@ str_subset(the_office$EpisodeTitle, "([A-Z])[a-z]*\\s\\1")|>
 
 To proceed with various text analysis methods, I had to first use unnest_tokens to separate the column "About" into individual words. There were a few unknown characters like â and š scattered throughout this column with no obvious meaning which I can assume were errors, so I used str_detect with the regular expression "[^1]+\$" to keep only words that were made entirely of regular english letters.
 
-[^1]: a-z
-
 ```{r}
 tidy_office <- the_office |> 
   unnest_tokens(word, About) |> # separates About column into individual words
