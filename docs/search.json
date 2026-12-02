@@ -25,6 +25,34 @@
     "href": "maps.html",
     "title": "Maps",
     "section": "",
-    "text": "web scraping\njoining with map data…\n\n\n\n\n\n\n\n\n\nNow let’s use leaflet to create an interactive plot!\n\n\n\n\n\n\n\ncategorical\n\n\n\n\n\n\n\n\n\n\nNow let’s use leaflet to create an interactive plot!"
+    "text": "See code here"
+  },
+  {
+    "objectID": "maps.html#expected-annual-loss-due-to-natural-disaster-per-100000-buildings-by-state-static-plot",
+    "href": "maps.html#expected-annual-loss-due-to-natural-disaster-per-100000-buildings-by-state-static-plot",
+    "title": "Maps",
+    "section": "Expected Annual Loss due to Natural Disaster per $100,000 Buildings by State (static plot)",
+    "text": "Expected Annual Loss due to Natural Disaster per $100,000 Buildings by State (static plot)\n\n\n\n\n\n\n\n\n\nFrom this plot, we see that California and Louisiana are estimated to lose the most money each year per $100,000 of buildings due to natural disasters. The Northeast generally has lower expected losses compared to the rest of the country. Since the data measures expected losses relative to the number of buildings, it allows us to compare the economic risk across states regardless of their size or population."
+  },
+  {
+    "objectID": "maps.html#expected-annual-loss-due-to-natural-disaster-per-100000-buildings-by-state-interactive-plot",
+    "href": "maps.html#expected-annual-loss-due-to-natural-disaster-per-100000-buildings-by-state-interactive-plot",
+    "title": "Maps",
+    "section": "Expected Annual Loss due to Natural Disaster per $100,000 Buildings by State (interactive plot)",
+    "text": "Expected Annual Loss due to Natural Disaster per $100,000 Buildings by State (interactive plot)"
+  },
+  {
+    "objectID": "maps.html#top-natural-disaster-hazard-by-state-static-plot",
+    "href": "maps.html#top-natural-disaster-hazard-by-state-static-plot",
+    "title": "Maps",
+    "section": "Top Natural Disaster (Hazard) by State (static plot)",
+    "text": "Top Natural Disaster (Hazard) by State (static plot)\n\n\n\n\n\n\n\n\n\nHere, we see that inland flooding is by far the most common top natural disaster hazard among U.S. states. We also see clear regional patterns in the types of hazards states are most exposed to. Earthquakes are more common along the West Coast, while hurricanes are more common near the Gulf Coast. Uniquely, North Dakota’s top hazard is a cold wave."
+  },
+  {
+    "objectID": "maps.html#top-natural-disaster-hazard-by-state-interactive-plot",
+    "href": "maps.html#top-natural-disaster-hazard-by-state-interactive-plot",
+    "title": "Maps",
+    "section": "Top Natural Disaster (Hazard) by State (interactive plot)",
+    "text": "Top Natural Disaster (Hazard) by State (interactive plot)"
   }
 ]

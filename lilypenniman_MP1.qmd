@@ -1,6 +1,5 @@
 ---
 title: "Mini Project 1: Text Analysis of The Office Series"
-author: "Lily Penniman"
 format: html
 editor: visual
 execute:

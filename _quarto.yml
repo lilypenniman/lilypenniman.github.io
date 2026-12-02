@@ -8,8 +8,8 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - maps.qmd
       - lilypenniman_MP1.qmd
+      - maps.qmd
 
 format:
   html:

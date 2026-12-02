@@ -1,6 +1,5 @@
 ---
 title: "Maps"
-author: "Lily Penniman"
 format: html
 editor: visual
 execute:
@@ -8,6 +7,8 @@ execute:
   warning: false
   message: false
 ---
+
+See code [here](https://github.com/lilypenniman/lilypenniman.github.io/blob/main/maps.qmd)
 
 ```{r}
 library(sf)
@@ -22,9 +23,11 @@ library(htmltools)
 library(glue)
 ```
 
-web scraping
+
 ```{r}
 #| output: false
+
+# web scraping
 session1 <- bow("https://comparethedata.com/weather/natural-disaster-risk-by-state/", force = TRUE)
 
 result <- scrape(session1) |>
@@ -34,8 +37,9 @@ natural_disasters <- result[[1]]
 natural_disasters
 ```
 
-joining with map data...
+
 ```{r}
+# joining datasets
 states_sf <- 
   read_sf("https://rstudio.github.io/leaflet/json/us-states.geojson") |>
   select(name, geometry)
@@ -61,8 +65,10 @@ natural_disasters_joined2 <- natural_disasters1 |>
   ))
 ```
 
+## Expected Annual Loss due to Natural Disaster per $100,000 Buildings by State (static plot) 
 
 ```{r}
+# creating static numerical plot
 nd_plotting_sf <- natural_disasters_joined2 |>
   st_as_sf() |>
   mutate(eal_intervals = cut(
@@ -78,15 +84,18 @@ ggplot(data = nd_plotting_sf) +
   ) + 
   theme_void() +  
   scale_fill_brewer(palette = "YlOrRd") +
-  labs(fill = "EAL per $100k buildings")
+  labs(fill = "EAL per $100k buildings", caption = "source: https://comparethedata.com/weather/natural-disaster-risk-by-state/")
 ```
 
-Now let's use `leaflet` to create an interactive plot!
+From this plot, we see that California and Louisiana are estimated to lose the most money each year per $100,000 of buildings due to natural disasters. The Northeast generally has lower expected losses compared to the rest of the country. Since the data measures expected losses relative to the number of buildings, it allows us to compare the economic risk across states regardless of their size or population.
+
+## Expected Annual Loss due to Natural Disaster per $100,000 Buildings by State (interactive plot) 
 
 ```{r}
 #| warning: false
 
-# Create categories and color palette
+# creating interactive numerical plot
+
 bins <- c(50, 100, 150, 200, 250, 300, 350, 400)
 
 pal <- colorBin(
@@ -95,7 +104,6 @@ pal <- colorBin(
   bins = bins
 )
 
-# Create hover labels
 natural_disasters_joined2 <- natural_disasters_joined2 |>
   mutate(labels = str_c(
     name, ": $", `EAL per $100k buildings`,
@@ -105,7 +113,6 @@ natural_disasters_joined2 <- natural_disasters_joined2 |>
 
 labels <- lapply(natural_disasters_joined2$labels, HTML)
 
-# Create interactive map
 leaflet(natural_disasters_joined2) |>
   setView(-96, 37.8, 4) |>
   addTiles() |>
@@ -136,12 +143,18 @@ leaflet(natural_disasters_joined2) |>
     opacity = 0.7,
     title = "EAL per 100k buildings",
     position = "bottomright"
+  )|>
+  addControl(
+    html = "source: https://comparethedata.com/weather/natural-disaster-risk-by-state/",
+    position = "bottomleft"
   )
 ```
 
-> categorical
+
+## Top Natural Disaster (Hazard) by State (static plot)
 
 ```{r}
+# creating static categorical plot
 ggplot(data = nd_plotting_sf) + 
   geom_sf(
     aes(fill = `Top hazard`), 
@@ -150,21 +163,23 @@ ggplot(data = nd_plotting_sf) +
   ) + 
   theme_void() +  
   scale_fill_brewer(palette = "YlOrRd") +
-  labs(fill = "Top Hazard")
+  labs(fill = "Top Hazard", caption = "source: https://comparethedata.com/weather/natural-disaster-risk-by-state/")
 ```
 
-Now let's use `leaflet` to create an interactive plot!
+Here, we see that inland flooding is by far the most common top natural disaster hazard among U.S. states. We also see clear regional patterns in the types of hazards states are most exposed to. Earthquakes are more common along the West Coast, while hurricanes are more common near the Gulf Coast. Uniquely, North Dakota's top hazard is a cold wave.
+
+## Top Natural Disaster (Hazard) by State (interactive plot)
 
 ```{r}
 #| warning: false
 
-# Create categorical color palette
+# creating interactive categorical plot
+
 pal <- colorFactor(
   palette = "YlOrRd",
   domain = natural_disasters_joined2$`Top hazard`
 )
 
-# Create hover labels
 natural_disasters_joined2 <- natural_disasters_joined2 |>
   mutate(labels2 = str_c(
     name, ": ", `Top hazard`
@@ -173,7 +188,6 @@ natural_disasters_joined2 <- natural_disasters_joined2 |>
 
 labels <- lapply(natural_disasters_joined2$labels2, HTML)
 
-# Create interactive map
 leaflet(natural_disasters_joined2) |>
   setView(-96, 37.8, 4) |>
   addTiles() |>
@@ -204,5 +218,10 @@ leaflet(natural_disasters_joined2) |>
     opacity = 0.7,
     title = "Top Hazard",
     position = "bottomright"
+  )|>
+  addControl(
+    html = "source: https://comparethedata.com/weather/natural-disaster-risk-by-state/",
+    position = "bottomleft"
   )
 ```
+
